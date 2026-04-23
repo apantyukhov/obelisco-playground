@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obelisco V2 · Playground</title>
+
+  <!-- Obelisco V2 (GCBA) via jsDelivr CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gcba/obelisco-v2/dist/styles.css" />
+
+  <!-- Icon libraries -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Symbols+Rounded" />
+
+  <!-- Extra font options for typography experiments -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700;900&family=Open+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Source+Sans+3:wght@300;400;500;600;700;800&family=Nunito:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5 JS (Obelisco is built on BS5) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+
+  <!-- Playground shell styles -->
+  <style>
+    :root {
+      --pg-bg: #f5f6f8;
+      --pg-surface: #ffffff;
+      --pg-border: #e4e7eb;
+      --pg-text: #1b1f24;
+      --pg-muted: #64748b;
+      --pg-accent: #1a66ff;
+      --pg-shadow: 0 4px 16px rgba(16, 24, 40, 0.06);
+      --pg-sidebar-w: 340px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--pg-bg);
+      color: var(--pg-text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Layout */
+    .pg-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 22px;
+      background: var(--pg-surface);
+      border-bottom: 1px solid var(--pg-border);
+      box-shadow: var(--pg-shadow);
+    }
+    .pg-topbar h1 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .pg-topbar .pg-chip {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--pg-muted);
+      background: var(--pg-bg);
+      border: 1px solid var(--pg-border);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .pg-topbar .pg-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+    .pg-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--pg-border);
+      background: var(--pg-surface);
+      color: var(--pg-text);
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .05s;
+    }
+    .pg-btn:hover { background: var(--pg-bg); border-color: #cbd5e1; }
+    .pg-btn:active { transform: translateY(1px); }
+    .pg-btn.primary {
+      background: var(--pg-accent);
+      border-color: var(--pg-accent);
+      color: #fff;
+    }
+    .pg-btn.primary:hover { background: #0d51dd; border-color: #0d51dd; }
+    .pg-btn.danger { color: #b91c1c; border-color: #fecaca; }
+    .pg-btn.danger:hover { background: #fef2f2; }
+    .pg-btn.success { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+    .pg-btn[disabled] { opacity: .45; cursor: not-allowed; }
+    .pg-btn.is-active {
+      background: var(--pg-text);
+      color: #fff;
+      border-color: var(--pg-text);
+    }
+    .pg-btn.flash {
+      animation: pgFlash .9s ease;
+    }
+    @keyframes pgFlash {
+      0%   { background: #16a34a; color: #fff; border-color: #16a34a; transform: scale(1); }
+      40%  { background: #16a34a; color: #fff; border-color: #16a34a; transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .pg-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--pg-border);
+      margin: 0 4px;
+    }
+
+    /* Toast */
+    .pg-toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0,0,0,.25);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .25s, transform .25s;
+      z-index: 100;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pg-toast.show { opacity: 1; transform: translateY(0); }
+    .pg-toast.success { background: #166534; }
+    .pg-toast.info { background: #1e3a8a; }
+
+    /* Banner: showing original view */
+    .pg-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    body.viewing-original .pg-banner { display: flex; }
+    .pg-banner .pg-btn-tiny {
+      font-size: 11px;
+      padding: 4px 10px;
+      border: 1px solid #fcd34d;
+      background: #fff;
+      border-radius: 5px;
+      cursor: pointer;
+      color: #78350f;
+      font-weight: 600;
+    }
+
+    .pg-layout {
+      display: grid;
+      grid-template-columns: var(--pg-sidebar-w) 1fr;
+      min-height: calc(100vh - 58px);
+    }
+
+    /* Sidebar */
+    .pg-sidebar {
+      border-right: 1px solid var(--pg-border);
+      background: var(--pg-surface);
+      padding: 18px 18px 80px;
+      overflow-y: auto;
+      height: calc(100vh - 58px);
+      position: sticky;
+      top: 58px;
+    }
+
+    .pg-group {
+      border: 1px solid var(--pg-border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: var(--pg-surface);
+    }
+    .pg-group-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fafbfc;
+      border-bottom: 1px solid transparent;
+    }
+    .pg-group-header:hover { background: #f3f4f6; }
+    .pg-group[open] .pg-group-header { border-bottom-color: var(--pg-border); }
+    .pg-group-header .pg-icon {
+      width: 22px; height: 22px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--pg-bg);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .pg-group-header .pg-caret {
+      margin-left: auto;
+      transition: transform .2s;
+      font-size: 12px;
+      color: var(--pg-muted);
+    }
+    .pg-group[open] .pg-group-header .pg-caret { transform: rotate(90deg); }
+    .pg-group-body {
+      display: none;
+      padding: 14px;
+    }
+    .pg-group[open] .pg-group-body { display: block; }
+
+    .pg-field {
+      margin-bottom: 14px;
+    }
+    .pg-field:last-child { margin-bottom: 0; }
+    .pg-field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pg-muted);
+      margin-bottom: 6px;
+    }
+    .pg-field .pg-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--pg-text);
+      background: var(--pg-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .pg-color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pg-color-row input[type="color"] {
+      width: 38px; height: 32px;
+      border: 1px solid var(--pg-border);
+      border-radius: 6px;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+    .pg-color-row input[type="text"] {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 7px 10px;
+      border: 1px solid var(--pg-border);
+      border-radius: 6px;
+      color: var(--pg-text);
+      background: var(--pg-surface);
+    }
+    .pg-color-row input[type="text"]:focus {
+      outline: 2px solid var(--pg-accent);
+      outline-offset: -1px;
+      border-color: transparent;
+    }
+
+    .pg-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--pg-accent);
+    }
+    .pg-field select,
+    .pg-field input[type="number"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 10px;
+      border: 1px solid var(--pg-border);
+      border-radius: 6px;
+      background: var(--pg-surface);
+      color: var(--pg-text);
+    }
+
+    .pg-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: var(--pg-bg);
+      border: 1px solid var(--pg-border);
+      border-radius: 8px;
+    }
+    .pg-seg button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border: none;
+      background: transparent;
+      border-radius: 5px;
+      cursor: pointer;
+      color: var(--pg-muted);
+    }
+    .pg-seg button.active {
+      background: var(--pg-surface);
+      color: var(--pg-text);
+      box-shadow: 0 1px 2px rgba(0,0,0,.06);
+    }
+
+    /* Canvas */
+    .pg-canvas {
+      padding: 28px 32px 80px;
+      overflow-x: hidden;
+    }
+    .pg-section {
+      margin-bottom: 40px;
+    }
+    .pg-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pg-muted);
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pg-section-title::before {
+      content: "";
+      width: 4px; height: 14px;
+      background: var(--pg-accent);
+      border-radius: 2px;
+    }
+    .pg-card {
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--pg-shadow);
+    }
+
+    .pg-demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Export modal */
+    .pg-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+    }
+    .pg-modal.open { display: flex; }
+    .pg-modal-body {
+      background: var(--pg-surface);
+      border-radius: 14px;
+      width: min(720px, 100%);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pg-modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--pg-border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pg-modal-header h2 { font-size: 15px; margin: 0; }
+    .pg-modal-tabs {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .pg-modal-tabs button {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--pg-border);
+      background: var(--pg-surface);
+      cursor: pointer;
+    }
+    .pg-modal-tabs button.active {
+      background: var(--pg-text); color: #fff; border-color: var(--pg-text);
+    }
+    .pg-modal-close {
+      background: none; border: none; font-size: 20px;
+      cursor: pointer; color: var(--pg-muted);
+    }
+    .pg-modal pre {
+      margin: 0;
+      padding: 20px;
+      flex: 1;
+      overflow: auto;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .pg-modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--pg-border);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* Scrollbar polish */
+    .pg-sidebar::-webkit-scrollbar { width: 8px; }
+    .pg-sidebar::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    /* Icon library switcher */
+    .pg-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pg-icon-cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--pg-border);
+      border-radius: 8px;
+      font-size: 20px;
+      color: var(--bs-primary, var(--pg-accent));
+      background: var(--bs-body-bg, var(--pg-surface));
+    }
+    .pg-icon-cell .material-symbols-rounded { font-size: 22px; }
+
+    /* Slot where dynamic token overrides get written */
+    /* actual <style id="token-overrides"> lives in head */
+
+    /* Storybook mode — component navigator */
+    .pg-storybook-bar {
+      position: sticky;
+      top: 58px;
+      z-index: 10;
+      background: var(--pg-bg);
+      padding: 14px 0 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--pg-border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .pg-storybook-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .pg-storybook-tabs button {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border: 1px solid var(--pg-border);
+      background: var(--pg-surface);
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--pg-text);
+      transition: background .15s, border-color .15s;
+    }
+    .pg-storybook-tabs button:hover { background: var(--pg-bg); }
+    .pg-storybook-tabs button.active {
+      background: var(--pg-text);
+      color: #fff;
+      border-color: var(--pg-text);
+    }
+    .pg-view-toggle {
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-border);
+      border-radius: 8px;
+    }
+    .pg-view-toggle button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 5px;
+      cursor: pointer;
+      color: var(--pg-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pg-view-toggle button.active {
+      background: var(--pg-bg);
+      color: var(--pg-text);
+    }
+
+    /* Story wrapper */
+    .pg-story {
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .pg-story-head {
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--pg-border);
+      font-size: 12px;
+      color: var(--pg-muted);
+    }
+    .pg-story-head strong { color: var(--pg-text); margin-right: 8px; font-weight: 600; }
+    .pg-story-head .pg-story-actions { margin-left: auto; display: flex; gap: 6px; }
+    .pg-story-head .pg-btn-tiny {
+      font-size: 11px;
+      padding: 4px 8px;
+      border: 1px solid var(--pg-border);
+      background: var(--pg-surface);
+      border-radius: 5px;
+      cursor: pointer;
+      color: var(--pg-text);
+    }
+    .pg-story-head .pg-btn-tiny:hover { background: var(--pg-bg); }
+    .pg-story-body {
+      padding: 24px;
+    }
+    .pg-story-code {
+      display: none;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      padding: 16px 18px;
+      overflow-x: auto;
+      margin: 0;
+      border-top: 1px solid var(--pg-border);
+      max-height: 360px;
+    }
+    .pg-story.open-code .pg-story-code { display: block; }
+    .pg-story.open-code .pg-story-head .pg-btn-tiny.code { background: var(--pg-text); color: #fff; border-color: var(--pg-text); }
+
+    body.storybook .pg-section[data-story] { display: none; }
+    body.storybook .pg-section[data-story].active { display: block; }
+
+    /* Minor swatch preview */
+    .pg-swatch {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-right: 6px;
+      border: 1px solid rgba(0,0,0,.08);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .pg-layout { grid-template-columns: 1fr; }
+      .pg-sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--pg-border); }
+    }
+  </style>
+
+  <!-- Live token override slot -->
+  <style id="token-overrides"></style>
+</head>
+<body>
+  <!-- Topbar -->
+  <header class="pg-topbar">
+    <h1>Obelisco V2 · Playground</h1>
+    <span class="pg-chip">GCBA · Bootstrap 5</span>
+    <div class="pg-actions">
+      <button class="pg-btn" id="btnTheme" title="Alternar tema light/dark">
+        <i class='bx bx-moon'></i> Dark
+      </button>
+      <span class="pg-sep"></span>
+      <button class="pg-btn" id="btnRevert" title="Mostrar tokens originales de Obelisco V2 (no destruye tus cambios)">
+        <i class='bx bx-undo'></i> Volver al original
+      </button>
+      <button class="pg-btn" id="btnApply" title="Aplicar los cambios customizados">
+        <i class='bx bx-check'></i> Aplicar cambios
+      </button>
+      <button class="pg-btn" id="btnSave" title="Guardar los tokens (persiste al recargar y descarga archivo)">
+        <i class='bx bx-save'></i> Guardar
+      </button>
+      <span class="pg-sep"></span>
+      <button class="pg-btn primary" id="btnExport">
+        <i class='bx bx-export'></i> Exportar tokens
+      </button>
+    </div>
+  </header>
+
+  <!-- Banner de modo "viendo original" -->
+  <div class="pg-banner" id="originalBanner">
+    <i class='bx bx-info-circle'></i>
+    Estás viendo los tokens <strong>originales</strong> de Obelisco V2. Tus cambios siguen guardados en memoria.
+    <button class="pg-btn-tiny" id="bannerApply" style="margin-left:auto;">Aplicar mis cambios</button>
+  </div>
+
+  <!-- Toast de confirmación -->
+  <div class="pg-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="pg-layout">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="pg-sidebar">
+
+      <!-- Colores -->
+      <details class="pg-group" open>
+        <summary class="pg-group-header">
+          <span class="pg-icon"><i class='bx bxs-palette'></i></span>
+          Colores y temas
+          <span class="pg-caret">▸</span>
+        </summary>
+        <div class="pg-group-body" id="group-colors"></div>
+      </details>
+
+      <!-- Tipografía -->
+      <details class="pg-group">
+        <summary class="pg-group-header">
+          <span class="pg-icon"><i class='bx bx-font'></i></span>
+          Tipografía
+          <span class="pg-caret">▸</span>
+        </summary>
+        <div class="pg-group-body" id="group-typography"></div>
+      </details>
+
+      <!-- Espaciado y bordes -->
+      <details class="pg-group">
+        <summary class="pg-group-header">
+          <span class="pg-icon"><i class='bx bx-border-all'></i></span>
+          Espaciado y bordes
+          <span class="pg-caret">▸</span>
+        </summary>
+        <div class="pg-group-body" id="group-spacing"></div>
+      </details>
+
+      <!-- Sombras -->
+      <details class="pg-group">
+        <summary class="pg-group-header">
+          <span class="pg-icon"><i class='bx bx-shape-square'></i></span>
+          Sombras
+          <span class="pg-caret">▸</span>
+        </summary>
+        <div class="pg-group-body" id="group-shadows"></div>
+      </details>
+
+      <!-- Iconos -->
+      <details class="pg-group">
+        <summary class="pg-group-header">
+          <span class="pg-icon"><i class='bx bx-category-alt'></i></span>
+          Librería de iconos
+          <span class="pg-caret">▸</span>
+        </summary>
+        <div class="pg-group-body" id="group-icons"></div>
+      </details>
+    </aside>
+
+    <!-- ============ CANVAS ============ -->
+    <main class="pg-canvas">
+      <!-- Storybook navigator -->
+      <div class="pg-storybook-bar">
+        <div class="pg-storybook-tabs" id="storybookTabs"></div>
+        <div class="pg-view-toggle" id="viewToggle">
+          <button data-view="playground" class="active"><i class='bx bx-grid-alt'></i> Todo</button>
+          <button data-view="storybook"><i class='bx bx-book-content'></i> Storybook</button>
+        </div>
+      </div>
+
+      <!-- Hero / resumen -->
+      <section class="pg-section" data-story="typography" data-label="Tipografía">
+        <h2 class="pg-section-title">Tipografía en contexto</h2>
+        <div class="pg-card">
+          <h1 class="display-4 mb-2">Obelisco V2</h1>
+          <p class="lead mb-3">Sistema de diseño del Gobierno de la Ciudad de Buenos Aires.</p>
+          <p class="mb-2">Texto de cuerpo en <strong>bold</strong>, <em>itálica</em>, y con un <a href="#">enlace</a> incluido para verificar color. Este párrafo permite observar cómo se ve el tamaño base, line-height y la familia tipográfica en un bloque largo de texto real.</p>
+          <hr />
+          <div class="row g-3">
+            <div class="col-md-4"><h5>H5 · Subtítulo</h5><p class="text-muted small mb-0">Texto secundario con <code>.text-muted</code></p></div>
+            <div class="col-md-4"><h5>H5 · Subtítulo</h5><p class="small mb-0">Small class aplicada.</p></div>
+            <div class="col-md-4"><h5>H5 · Subtítulo</h5><p class="mb-0"><code>inline code</code> embebido.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Botones -->
+      <section class="pg-section" data-story="buttons" data-label="Botones">
+        <h2 class="pg-section-title">Botones</h2>
+        <div class="pg-card">
+          <div class="pg-demo-row mb-3">
+            <button class="btn btn-primary">Primary</button>
+            <button class="btn btn-secondary">Secondary</button>
+            <button class="btn btn-success">Success</button>
+            <button class="btn btn-danger">Danger</button>
+            <button class="btn btn-warning">Warning</button>
+            <button class="btn btn-info">Info</button>
+            <button class="btn btn-light">Light</button>
+            <button class="btn btn-dark">Dark</button>
+          </div>
+          <div class="pg-demo-row mb-3">
+            <button class="btn btn-outline-primary">Outline</button>
+            <button class="btn btn-outline-secondary">Outline</button>
+            <button class="btn btn-outline-success">Outline</button>
+            <button class="btn btn-outline-danger">Outline</button>
+            <button class="btn btn-link">Link style</button>
+          </div>
+          <div class="pg-demo-row">
+            <button class="btn btn-primary btn-sm">Small</button>
+            <button class="btn btn-primary">Default</button>
+            <button class="btn btn-primary btn-lg">Large</button>
+            <button class="btn btn-primary" disabled>Disabled</button>
+            <button class="btn btn-primary"><span class="icon-slot"><i class='bx bx-plus'></i></span> Con icono</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Formularios -->
+      <section class="pg-section" data-story="forms" data-label="Formularios">
+        <h2 class="pg-section-title">Formularios</h2>
+        <div class="pg-card">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Nombre</label>
+              <input type="text" class="form-control" placeholder="Jona" />
+              <div class="form-text">Texto de ayuda opcional.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" placeholder="correo@ejemplo.com" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Provincia</label>
+              <select class="form-select">
+                <option>CABA</option>
+                <option>Buenos Aires</option>
+                <option>Córdoba</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Mensaje</label>
+              <textarea class="form-control" rows="2" placeholder="Escribí tu mensaje..."></textarea>
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="ck1" checked />
+                <label class="form-check-label" for="ck1">Acepto los términos y condiciones</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="r" id="r1" checked />
+                <label class="form-check-label" for="r1">Opción A</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="r" id="r2" />
+                <label class="form-check-label" for="r2">Opción B</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cards + Alerts -->
+      <section class="pg-section" data-story="cards" data-label="Cards & Alerts">
+        <h2 class="pg-section-title">Cards, alerts y badges</h2>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Card de ejemplo</h5>
+                <p class="card-text text-muted">Un componente card con título, cuerpo y acción. Reacciona a cambios de borde, sombra, radio y color.</p>
+                <button class="btn btn-primary btn-sm">Acción</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <span class="badge bg-primary mb-2">Primary</span>
+                <span class="badge bg-success mb-2">Success</span>
+                <span class="badge bg-danger mb-2">Danger</span>
+                <span class="badge bg-warning text-dark mb-2">Warning</span>
+                <h5 class="card-title mt-2">Badges</h5>
+                <p class="card-text text-muted small">Para estados, categorías, etiquetas.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Lista</h5>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item"><span class="icon-slot"><i class='bx bx-check-circle text-success'></i></span> Item aprobado</li>
+                  <li class="list-group-item"><span class="icon-slot"><i class='bx bx-time text-warning'></i></span> En revisión</li>
+                  <li class="list-group-item"><span class="icon-slot"><i class='bx bx-x-circle text-danger'></i></span> Rechazado</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <div class="alert alert-primary" role="alert"><span class="icon-slot"><i class='bx bx-info-circle'></i></span> Alert primary — información relevante.</div>
+          <div class="alert alert-success"><span class="icon-slot"><i class='bx bx-check-circle'></i></span> Alert success — la acción se completó.</div>
+          <div class="alert alert-warning"><span class="icon-slot"><i class='bx bx-error'></i></span> Alert warning — revisá los datos ingresados.</div>
+          <div class="alert alert-danger"><span class="icon-slot"><i class='bx bx-error-circle'></i></span> Alert danger — algo salió mal.</div>
+        </div>
+      </section>
+
+      <!-- Nav + Tabla -->
+      <section class="pg-section" data-story="nav" data-label="Nav & Tabla">
+        <h2 class="pg-section-title">Navegación y tabla</h2>
+        <nav class="navbar navbar-expand-lg bg-body-tertiary border rounded mb-3 px-3">
+          <span class="navbar-brand fw-bold">Obelisco</span>
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link active" href="#">Inicio</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Componentes</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Guía</a></li>
+          </ul>
+          <button class="btn btn-primary btn-sm">Acción</button>
+        </nav>
+
+        <div class="pg-card p-0">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Trámite</th>
+                <th>Área</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Licencia de conducir</td>
+                <td>Transporte</td>
+                <td><span class="badge bg-success">Aprobado</span></td>
+                <td>22/04/2026</td>
+              </tr>
+              <tr>
+                <td>Habilitación comercial</td>
+                <td>Comercio</td>
+                <td><span class="badge bg-warning text-dark">En curso</span></td>
+                <td>21/04/2026</td>
+              </tr>
+              <tr>
+                <td>Reclamo vía pública</td>
+                <td>Espacio público</td>
+                <td><span class="badge bg-danger">Rechazado</span></td>
+                <td>20/04/2026</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Muestra de iconos -->
+      <section class="pg-section" data-story="icons" data-label="Iconos">
+        <h2 class="pg-section-title">Muestra de iconos</h2>
+        <div class="pg-card">
+          <p class="text-muted small mb-3" id="iconHint">Mostrando iconos de la librería seleccionada. Cambiala desde el panel izquierdo.</p>
+          <div class="pg-icon-grid" id="iconGrid"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Export modal -->
+  <div class="pg-modal" id="exportModal" role="dialog" aria-modal="true">
+    <div class="pg-modal-body">
+      <div class="pg-modal-header">
+        <h2>Exportar tokens</h2>
+        <div class="pg-modal-tabs">
+          <button data-tab="css" class="active">CSS variables</button>
+          <button data-tab="json">JSON</button>
+        </div>
+        <button class="pg-modal-close" id="closeModal">&times;</button>
+      </div>
+      <pre id="exportOutput"></pre>
+      <div class="pg-modal-footer">
+        <button class="pg-btn" id="copyExport"><i class='bx bx-copy'></i> Copiar</button>
+        <button class="pg-btn" id="downloadExport"><i class='bx bx-download'></i> Descargar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // =====================================================
+  //  OBELISCO V2 · PLAYGROUND — Token engine
+  // =====================================================
+  // Tokens are applied to :root via a dynamic <style> block.
+  // We mirror the Bootstrap 5 variable names (which Obelisco
+  // inherits). State lives in `state` and is rebuilt on any
+  // control change.
+  // =====================================================
+
+  const DEFAULTS = {
+    colors: {
+      '--bs-primary':   '#1a66ff',
+      '--bs-secondary': '#6c757d',
+      '--bs-success':   '#2e7d32',
+      '--bs-danger':    '#d32f2f',
+      '--bs-warning':   '#ed6c02',
+      '--bs-info':      '#0288d1',
+      '--bs-light':     '#f5f6f8',
+      '--bs-dark':      '#1b1f24',
+      '--bs-body-bg':   '#ffffff',
+      '--bs-body-color':'#1b1f24',
+    },
+    typography: {
+      '--bs-body-font-family':   "'Inter', system-ui, sans-serif",
+      '--bs-body-font-size':     '16px',
+      '--bs-body-font-weight':   '400',
+      '--bs-body-line-height':   '1.55',
+      '--bs-heading-font-weight':'700',
+    },
+    spacing: {
+      '--bs-border-radius':      '0.5rem',
+      '--bs-border-radius-sm':   '0.375rem',
+      '--bs-border-radius-lg':   '0.75rem',
+      '--bs-border-radius-xl':   '1rem',
+      '--bs-border-width':       '1px',
+      '--bs-border-color':       '#dee2e6',
+    },
+    shadows: {
+      '--bs-box-shadow-sm': '0 1px 2px rgba(16, 24, 40, 0.05)',
+      '--bs-box-shadow':    '0 4px 12px rgba(16, 24, 40, 0.08)',
+      '--bs-box-shadow-lg': '0 12px 28px rgba(16, 24, 40, 0.14)',
+    },
+    iconLib: 'boxicons', // or 'material'
+  };
+
+  // Deep clone so we can restore
+  const state = JSON.parse(JSON.stringify(DEFAULTS));
+
+  const FONT_FAMILIES = [
+    { label: 'Inter',         value: "'Inter', system-ui, sans-serif" },
+    { label: 'Roboto',        value: "'Roboto', system-ui, sans-serif" },
+    { label: 'Open Sans',     value: "'Open Sans', system-ui, sans-serif" },
+    { label: 'Poppins',       value: "'Poppins', system-ui, sans-serif" },
+    { label: 'Montserrat',    value: "'Montserrat', system-ui, sans-serif" },
+    { label: 'Lato',          value: "'Lato', system-ui, sans-serif" },
+    { label: 'Source Sans 3', value: "'Source Sans 3', system-ui, sans-serif" },
+    { label: 'Nunito',        value: "'Nunito', system-ui, sans-serif" },
+    { label: 'System stack',  value: 'system-ui, -apple-system, sans-serif' },
+  ];
+
+  // =====================================================
+  //  Apply state -> CSS
+  // =====================================================
+  function apply() {
+    const lines = [];
+    lines.push(':root, [data-bs-theme="light"] {');
+    for (const [k, v] of Object.entries(state.colors))     lines.push(`  ${k}: ${v};`);
+    for (const [k, v] of Object.entries(state.typography)) lines.push(`  ${k}: ${v};`);
+    for (const [k, v] of Object.entries(state.spacing))    lines.push(`  ${k}: ${v};`);
+    for (const [k, v] of Object.entries(state.shadows))    lines.push(`  ${k}: ${v};`);
+
+    // Also feed RGB versions so Bootstrap's alpha utilities keep working
+    for (const key of ['--bs-primary','--bs-secondary','--bs-success','--bs-danger','--bs-warning','--bs-info','--bs-light','--bs-dark','--bs-body-bg','--bs-body-color']) {
+      const rgb = hexToRgb(state.colors[key]);
+      if (rgb) lines.push(`  ${key}-rgb: ${rgb};`);
+    }
+    lines.push('}');
+
+    // Dark theme mirror: map body-bg/color automatically
+    lines.push('[data-bs-theme="dark"] {');
+    lines.push(`  --bs-body-bg: ${darkenForBg(state.colors['--bs-body-bg'])};`);
+    lines.push(`  --bs-body-color: ${invertForText(state.colors['--bs-body-color'])};`);
+    lines.push('}');
+
+    document.getElementById('token-overrides').textContent = lines.join('\n');
+    renderIconLibrary();
+  }
+
+  function hexToRgb(hex) {
+    if (!hex || typeof hex !== 'string') return null;
+    const m = hex.replace('#','').match(/^([0-9a-f]{6})$/i);
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return `${(n>>16)&255}, ${(n>>8)&255}, ${n&255}`;
+  }
+  function darkenForBg(hex) {
+    // naive: if very light, flip to slate-900
+    return '#0f172a';
+  }
+  function invertForText(hex) {
+    return '#e2e8f0';
+  }
+
+  // =====================================================
+  //  BUILD CONTROLS
+  // =====================================================
+  const COLOR_LABELS = {
+    '--bs-primary':   'Primary',
+    '--bs-secondary': 'Secondary',
+    '--bs-success':   'Success',
+    '--bs-danger':    'Danger',
+    '--bs-warning':   'Warning',
+    '--bs-info':      'Info',
+    '--bs-light':     'Light',
+    '--bs-dark':      'Dark',
+    '--bs-body-bg':   'Body background',
+    '--bs-body-color':'Body text',
+  };
+
+  function buildColorControls() {
+    const host = document.getElementById('group-colors');
+    host.innerHTML = '';
+    for (const [key, label] of Object.entries(COLOR_LABELS)) {
+      const field = document.createElement('div');
+      field.className = 'pg-field';
+      field.innerHTML = `
+        <label>
+          <span><span class="pg-swatch" style="background:${state.colors[key]}"></span>${label}</span>
+          <span class="pg-val">${key}</span>
+        </label>
+        <div class="pg-color-row">
+          <input type="color" value="${state.colors[key]}" data-k="${key}" />
+          <input type="text"  value="${state.colors[key]}" data-k="${key}" />
+        </div>`;
+      host.appendChild(field);
+      const [picker, text] = field.querySelectorAll('input');
+      const swatch = field.querySelector('.pg-swatch');
+      picker.addEventListener('input', (e) => {
+        state.colors[key] = e.target.value;
+        text.value = e.target.value;
+        swatch.style.background = e.target.value;
+        apply();
+      });
+      text.addEventListener('change', (e) => {
+        const v = e.target.value.trim();
+        if (!/^#([0-9a-f]{6})$/i.test(v)) { e.target.value = state.colors[key]; return; }
+        state.colors[key] = v;
+        picker.value = v;
+        swatch.style.background = v;
+        apply();
+      });
+    }
+  }
+
+  function buildTypographyControls() {
+    const host = document.getElementById('group-typography');
+    host.innerHTML = '';
+
+    // Font family
+    const family = document.createElement('div');
+    family.className = 'pg-field';
+    family.innerHTML = `
+      <label><span>Familia</span><span class="pg-val">--bs-body-font-family</span></label>
+      <select id="fontFamily">
+        ${FONT_FAMILIES.map(f => `<option value="${f.value}" ${state.typography['--bs-body-font-family']===f.value?'selected':''}>${f.label}</option>`).join('')}
+      </select>`;
+    host.appendChild(family);
+    family.querySelector('select').addEventListener('change', e => {
+      state.typography['--bs-body-font-family'] = e.target.value;
+      apply();
+    });
+
+    // Body size slider
+    addSlider(host, 'Tamaño base', '--bs-body-font-size', state.typography, 12, 22, 1, 'px');
+
+    // Body weight
+    const weightOpts = ['300','400','500','600','700'];
+    const w = document.createElement('div');
+    w.className = 'pg-field';
+    w.innerHTML = `
+      <label><span>Peso cuerpo</span><span class="pg-val">--bs-body-font-weight</span></label>
+      <select>${weightOpts.map(v=>`<option ${state.typography['--bs-body-font-weight']===v?'selected':''}>${v}</option>`).join('')}</select>`;
+    host.appendChild(w);
+    w.querySelector('select').addEventListener('change', e => {
+      state.typography['--bs-body-font-weight'] = e.target.value;
+      apply();
+    });
+
+    // Heading weight
+    const hw = document.createElement('div');
+    hw.className = 'pg-field';
+    hw.innerHTML = `
+      <label><span>Peso títulos</span><span class="pg-val">--bs-heading-font-weight</span></label>
+      <select>${['400','500','600','700','800'].map(v=>`<option ${state.typography['--bs-heading-font-weight']===v?'selected':''}>${v}</option>`).join('')}</select>`;
+    host.appendChild(hw);
+    hw.querySelector('select').addEventListener('change', e => {
+      state.typography['--bs-heading-font-weight'] = e.target.value;
+      apply();
+    });
+
+    // Line height
+    addSlider(host, 'Line height', '--bs-body-line-height', state.typography, 1.0, 2.2, 0.05, '');
+  }
+
+  function buildSpacingControls() {
+    const host = document.getElementById('group-spacing');
+    host.innerHTML = '';
+    addSlider(host, 'Radio (base)',  '--bs-border-radius',    state.spacing, 0, 2, 0.05, 'rem');
+    addSlider(host, 'Radio sm',      '--bs-border-radius-sm', state.spacing, 0, 1.5, 0.05, 'rem');
+    addSlider(host, 'Radio lg',      '--bs-border-radius-lg', state.spacing, 0, 2.5, 0.05, 'rem');
+    addSlider(host, 'Radio xl',      '--bs-border-radius-xl', state.spacing, 0, 3, 0.05, 'rem');
+    addSlider(host, 'Grosor borde',  '--bs-border-width',     state.spacing, 0, 6, 1, 'px');
+
+    // Border color picker
+    const field = document.createElement('div');
+    field.className = 'pg-field';
+    field.innerHTML = `
+      <label><span><span class="pg-swatch" style="background:${state.spacing['--bs-border-color']}"></span>Color borde</span><span class="pg-val">--bs-border-color</span></label>
+      <div class="pg-color-row">
+        <input type="color" value="${state.spacing['--bs-border-color']}" />
+        <input type="text"  value="${state.spacing['--bs-border-color']}" />
+      </div>`;
+    host.appendChild(field);
+    const [p, t] = field.querySelectorAll('input');
+    const sw = field.querySelector('.pg-swatch');
+    p.addEventListener('input', e => { state.spacing['--bs-border-color']=e.target.value; t.value=e.target.value; sw.style.background=e.target.value; apply(); });
+    t.addEventListener('change', e => {
+      const v=e.target.value.trim();
+      if(!/^#([0-9a-f]{6})$/i.test(v)){e.target.value=state.spacing['--bs-border-color'];return;}
+      state.spacing['--bs-border-color']=v; p.value=v; sw.style.background=v; apply();
+    });
+  }
+
+  function buildShadowControls() {
+    const host = document.getElementById('group-shadows');
+    host.innerHTML = '';
+
+    const SHADOW_PRESETS = [
+      { label: 'Ninguna',  values: ['none','none','none'] },
+      { label: 'Sutil',    values: [
+        '0 1px 2px rgba(16,24,40,0.05)',
+        '0 4px 12px rgba(16,24,40,0.08)',
+        '0 12px 28px rgba(16,24,40,0.14)'
+      ]},
+      { label: 'Material', values: [
+        '0 2px 4px rgba(0,0,0,0.12)',
+        '0 4px 8px rgba(0,0,0,0.14), 0 1px 3px rgba(0,0,0,0.12)',
+        '0 10px 24px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.12)'
+      ]},
+      { label: 'Dramática',values: [
+        '0 2px 6px rgba(15,23,42,0.10)',
+        '0 8px 20px rgba(15,23,42,0.18)',
+        '0 24px 48px rgba(15,23,42,0.28)'
+      ]},
+      { label: 'Neumórfica', values: [
+        'inset 1px 1px 2px rgba(255,255,255,0.7), 1px 1px 2px rgba(0,0,0,0.08)',
+        '6px 6px 12px rgba(0,0,0,0.10), -6px -6px 12px rgba(255,255,255,0.9)',
+        '12px 12px 24px rgba(0,0,0,0.12), -12px -12px 24px rgba(255,255,255,0.95)'
+      ]},
+    ];
+
+    const field = document.createElement('div');
+    field.className = 'pg-field';
+    field.innerHTML = `
+      <label><span>Preset</span><span class="pg-val">3 niveles</span></label>
+      <select id="shadowPreset">${SHADOW_PRESETS.map((p,i)=>`<option value="${i}">${p.label}</option>`).join('')}</select>`;
+    host.appendChild(field);
+    field.querySelector('select').addEventListener('change', e => {
+      const p = SHADOW_PRESETS[+e.target.value];
+      state.shadows['--bs-box-shadow-sm'] = p.values[0];
+      state.shadows['--bs-box-shadow']    = p.values[1];
+      state.shadows['--bs-box-shadow-lg'] = p.values[2];
+      buildShadowControls(); // rebuild text inputs
+      apply();
+    });
+
+    // Three text fields for fine-tuning
+    ['--bs-box-shadow-sm','--bs-box-shadow','--bs-box-shadow-lg'].forEach((k, i) => {
+      const label = ['Sombra sm','Sombra base','Sombra lg'][i];
+      const f = document.createElement('div');
+      f.className = 'pg-field';
+      f.innerHTML = `
+        <label><span>${label}</span><span class="pg-val">${k}</span></label>
+        <input type="text" value="${state.shadows[k]}" />`;
+      host.appendChild(f);
+      f.querySelector('input').addEventListener('change', e => {
+        state.shadows[k] = e.target.value;
+        apply();
+      });
+    });
+  }
+
+  function buildIconControls() {
+    const host = document.getElementById('group-icons');
+    host.innerHTML = `
+      <div class="pg-field">
+        <label><span>Librería activa</span><span class="pg-val" id="iconLibVal">${state.iconLib}</span></label>
+        <div class="pg-seg" id="iconSeg">
+          <button data-v="boxicons" class="${state.iconLib==='boxicons'?'active':''}">Boxicons</button>
+          <button data-v="material" class="${state.iconLib==='material'?'active':''}">Material Symbols</button>
+        </div>
+      </div>
+      <p class="text-muted" style="font-size:11px;margin:8px 0 0;">
+        Obelisco V2 integra ambas librerías. Alternalas para probar cuál encaja mejor con tu iconografía.
+      </p>`;
+    host.querySelectorAll('#iconSeg button').forEach(b => {
+      b.addEventListener('click', () => {
+        state.iconLib = b.dataset.v;
+        document.getElementById('iconLibVal').textContent = state.iconLib;
+        host.querySelectorAll('#iconSeg button').forEach(x => x.classList.toggle('active', x===b));
+        apply();
+      });
+    });
+  }
+
+  function addSlider(host, label, key, obj, min, max, step, unit) {
+    const raw = String(obj[key]);
+    const numeric = parseFloat(raw) || 0;
+    const f = document.createElement('div');
+    f.className = 'pg-field';
+    f.innerHTML = `
+      <label><span>${label}</span><span class="pg-val"><span class="num">${numeric}</span>${unit}</span></label>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${numeric}" />`;
+    host.appendChild(f);
+    const input = f.querySelector('input');
+    const num = f.querySelector('.num');
+    input.addEventListener('input', e => {
+      const v = e.target.value;
+      num.textContent = v;
+      obj[key] = unit ? `${v}${unit}` : String(v);
+      apply();
+    });
+  }
+
+  // =====================================================
+  //  ICON GRID RENDER
+  // =====================================================
+  const BX_ICONS = ['bx-home','bx-user','bx-cog','bx-search','bx-bell','bx-envelope','bx-heart','bx-star','bx-bookmark','bx-calendar','bx-map','bx-file','bx-edit','bx-trash','bx-download','bx-upload','bx-lock','bx-check','bx-plus','bx-x','bx-arrow-back','bx-chevron-right','bx-menu','bx-filter'];
+  const MD_ICONS = ['home','person','settings','search','notifications','mail','favorite','star','bookmark','calendar_month','location_on','description','edit','delete','download','upload','lock','check','add','close','arrow_back','chevron_right','menu','filter_list'];
+
+  function renderIconLibrary() {
+    const grid = document.getElementById('iconGrid');
+    if (!grid) return;
+    if (state.iconLib === 'boxicons') {
+      grid.innerHTML = BX_ICONS.map(n => `<div class="pg-icon-cell"><i class='bx ${n}'></i></div>`).join('');
+    } else {
+      grid.innerHTML = MD_ICONS.map(n => `<div class="pg-icon-cell"><span class="material-symbols-rounded">${n}</span></div>`).join('');
+    }
+    // Swap inline icons (icon-slot) to chosen library
+    document.querySelectorAll('.icon-slot').forEach(slot => {
+      slot.dataset.bx = slot.dataset.bx || slot.innerHTML;
+      const bx = slot.dataset.bx;
+      if (state.iconLib === 'boxicons') {
+        slot.innerHTML = bx;
+      } else {
+        // map a few common bx- to material
+        const html = bx.replace(/bx bx-([a-z0-9-]+)/g, (_, name) => {
+          const mapped = ({
+            'plus':'add','info-circle':'info','check-circle':'check_circle','error':'warning',
+            'error-circle':'error','x-circle':'cancel','time':'schedule','moon':'dark_mode',
+            'export':'upload','copy':'content_copy','download':'download'
+          })[name] || name.replace(/-/g, '_');
+          return `material-symbols-rounded" style="font-size:18px">${mapped}</span><span style="display:none"`;
+        });
+        // If we actually changed icons (detected), wrap correctly
+        if (html !== bx) {
+          slot.innerHTML = bx.replace(/<i class='bx bx-([a-z0-9-]+)([^']*)'><\/i>/g, (_, n, rest) => {
+            const mapped = ({
+              'plus':'add','info-circle':'info','check-circle':'check_circle','error':'warning',
+              'error-circle':'error','x-circle':'cancel','time':'schedule'
+            })[n] || n.replace(/-/g, '_');
+            return `<span class="material-symbols-rounded"${rest ? ` data-cls='${rest}'`:''} style="font-size:18px;vertical-align:middle;">${mapped}</span>`;
+          });
+        }
+      }
+    });
+  }
+
+  // =====================================================
+  //  THEME TOGGLE
+  // =====================================================
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-bs-theme') || 'light';
+    const next = cur === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-bs-theme', next);
+    document.getElementById('btnTheme').innerHTML = next === 'dark'
+      ? `<i class='bx bx-sun'></i> Light`
+      : `<i class='bx bx-moon'></i> Dark`;
+  });
+
+  // =====================================================
+  //  WORKFLOW: APLICAR / VOLVER AL ORIGINAL / GUARDAR
+  // =====================================================
+  // Invariants:
+  //  - `state`   → currently applied tokens (what you SEE)
+  //  - `userState` → snapshot of the user's customized tokens
+  //    (so we can restore after "Volver al original")
+  //  - `viewingOriginal` → boolean flag for mode
+  //  - localStorage key "obelisco-playground-tokens" persists
+  //    the user's saved tokens across reloads.
+  // =====================================================
+
+  const STORAGE_KEY = 'obelisco-playground-tokens';
+  let userState = null;           // last known customized state
+  let viewingOriginal = false;
+
+  function snapshotUser() {
+    userState = JSON.parse(JSON.stringify(state));
+  }
+  function hydrateState(from) {
+    Object.assign(state.colors,     from.colors);
+    Object.assign(state.typography, from.typography);
+    Object.assign(state.spacing,    from.spacing);
+    Object.assign(state.shadows,    from.shadows);
+    state.iconLib = from.iconLib;
+  }
+
+  // Toast helper ------------------------------------------
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function toast(message, variant = 'info', icon = 'bx-info-circle') {
+    clearTimeout(toastTimer);
+    toastEl.className = `pg-toast show ${variant}`;
+    toastEl.innerHTML = `<i class='bx ${icon}'></i> ${message}`;
+    toastTimer = setTimeout(() => { toastEl.classList.remove('show'); }, 2400);
+  }
+
+  function flashButton(id) {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.classList.remove('flash');
+    void b.offsetWidth;               // restart animation
+    b.classList.add('flash');
+    setTimeout(() => b.classList.remove('flash'), 900);
+  }
+
+  // --- Volver al original --------------------------------
+  document.getElementById('btnRevert').addEventListener('click', () => {
+    if (viewingOriginal) return;
+    snapshotUser();                   // keep customized tokens safe
+    hydrateState(JSON.parse(JSON.stringify(DEFAULTS)));
+    viewingOriginal = true;
+    document.body.classList.add('viewing-original');
+    document.getElementById('btnRevert').classList.add('is-active');
+    document.getElementById('btnRevert').disabled = true;
+    document.getElementById('btnApply').classList.add('pg-btn');
+    buildAll();
+    apply();
+    toast('Viendo tokens originales de Obelisco V2', 'info', 'bx-undo');
+  });
+
+  // --- Aplicar cambios -----------------------------------
+  function applyChanges(silent = false) {
+    if (viewingOriginal && userState) {
+      hydrateState(userState);
+      viewingOriginal = false;
+      document.body.classList.remove('viewing-original');
+      document.getElementById('btnRevert').classList.remove('is-active');
+      document.getElementById('btnRevert').disabled = false;
+      buildAll();
+      apply();
+      if (!silent) toast('Tus cambios están aplicados', 'success', 'bx-check-circle');
+    } else {
+      // Already on user state — just re-apply + snapshot
+      snapshotUser();
+      apply();
+      if (!silent) toast('Cambios aplicados', 'success', 'bx-check-circle');
+    }
+    flashButton('btnApply');
+  }
+  document.getElementById('btnApply').addEventListener('click', () => applyChanges());
+  document.getElementById('bannerApply').addEventListener('click', () => applyChanges());
+
+  // --- Guardar -------------------------------------------
+  document.getElementById('btnSave').addEventListener('click', () => {
+    // Persist the CUSTOMIZED state (not the original view)
+    const toPersist = viewingOriginal && userState ? userState : state;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        savedAt: new Date().toISOString(),
+        tokens: toPersist
+      }));
+    } catch (e) {
+      toast('No se pudo guardar en localStorage', 'info', 'bx-error');
+      return;
+    }
+
+    // Build CSS dump to download
+    const lines = [
+      `/* Obelisco V2 · Playground export — ${new Date().toLocaleString('es-AR')} */`,
+      ':root {'
+    ];
+    for (const g of ['colors','typography','spacing','shadows']) {
+      for (const [k,v] of Object.entries(toPersist[g])) lines.push(`  ${k}: ${v};`);
+    }
+    lines.push('}');
+    lines.push(`/* Icon library: ${toPersist.iconLib} */`);
+    const css = lines.join('\n');
+
+    const blob = new Blob([css], { type: 'text/css' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+    a.href = url;
+    a.download = `obelisco-tokens-${stamp}.css`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    flashButton('btnSave');
+    toast('Tokens guardados y descargados', 'success', 'bx-save');
+  });
+
+  // --- Carga al iniciar: ¿hay tokens guardados? ----------
+  function loadPersisted() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.tokens) {
+        hydrateState(parsed.tokens);
+        return true;
+      }
+    } catch {}
+    return false;
+  }
+
+  // =====================================================
+  //  EXPORT
+  // =====================================================
+  const modal = document.getElementById('exportModal');
+  const output = document.getElementById('exportOutput');
+  let exportMode = 'css';
+
+  function buildExport() {
+    if (exportMode === 'css') {
+      const lines = [':root {'];
+      for (const group of ['colors','typography','spacing','shadows']) {
+        for (const [k,v] of Object.entries(state[group])) lines.push(`  ${k}: ${v};`);
+      }
+      lines.push('}');
+      lines.push('');
+      lines.push(`/* Icon library: ${state.iconLib} */`);
+      output.textContent = lines.join('\n');
+    } else {
+      output.textContent = JSON.stringify(state, null, 2);
+    }
+  }
+
+  document.getElementById('btnExport').addEventListener('click', () => {
+    buildExport();
+    modal.classList.add('open');
+  });
+  document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+  document.querySelectorAll('.pg-modal-tabs button').forEach(b => {
+    b.addEventListener('click', () => {
+      exportMode = b.dataset.tab;
+      document.querySelectorAll('.pg-modal-tabs button').forEach(x => x.classList.toggle('active', x===b));
+      buildExport();
+    });
+  });
+  document.getElementById('copyExport').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(output.textContent); alert('Copiado al portapapeles'); }
+    catch { alert('No se pudo copiar. Seleccioná manualmente.'); }
+  });
+  document.getElementById('downloadExport').addEventListener('click', () => {
+    const blob = new Blob([output.textContent], { type: exportMode==='css'?'text/css':'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = exportMode === 'css' ? 'obelisco-tokens.css' : 'obelisco-tokens.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // =====================================================
+  //  STORYBOOK MODE
+  // =====================================================
+  // Wrap each .pg-section[data-story] with a story card:
+  // header (label + view code) + body + <pre> with HTML source.
+  function decorateStories() {
+    document.querySelectorAll('.pg-section[data-story]').forEach(section => {
+      const label = section.dataset.label || section.dataset.story;
+      const storyId = section.dataset.story;
+
+      // Find the content container after the section title
+      const title = section.querySelector('.pg-section-title');
+      // Collect every sibling after the title into the body
+      const bodyWrap = document.createElement('div');
+      bodyWrap.className = 'pg-story-body';
+
+      // Build story shell
+      const story = document.createElement('div');
+      story.className = 'pg-story';
+      story.dataset.storyShell = storyId;
+      story.innerHTML = `
+        <div class="pg-story-head">
+          <strong>${label}</strong>
+          <span>· componente Obelisco V2 / Bootstrap 5</span>
+          <div class="pg-story-actions">
+            <button class="pg-btn-tiny code"><i class='bx bx-code-alt'></i> Ver código</button>
+            <button class="pg-btn-tiny copy"><i class='bx bx-copy'></i> Copiar</button>
+          </div>
+        </div>`;
+      story.appendChild(bodyWrap);
+      const pre = document.createElement('pre');
+      pre.className = 'pg-story-code';
+      story.appendChild(pre);
+
+      // Move all non-title children into bodyWrap
+      const children = Array.from(section.children);
+      for (const c of children) {
+        if (c === title) continue;
+        bodyWrap.appendChild(c);
+      }
+      section.appendChild(story);
+
+      // Store the HTML source for the code view (after DOM move, serialize body)
+      pre.textContent = prettyHTML(bodyWrap.innerHTML);
+
+      // Wire up buttons
+      story.querySelector('.code').addEventListener('click', () => {
+        story.classList.toggle('open-code');
+      });
+      story.querySelector('.copy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(pre.textContent); } catch {}
+      });
+    });
+  }
+
+  // Very small HTML pretty-printer — just normalizes indentation
+  function prettyHTML(html) {
+    const tab = '  ';
+    let out = '';
+    let depth = 0;
+    // Collapse multiple whitespace then split on tag boundaries
+    const tokens = html.replace(/>\s+</g, '><').split(/(?=<)|(?<=>)/);
+    for (const raw of tokens) {
+      const tok = raw.trim();
+      if (!tok) continue;
+      if (/^<\/\w/.test(tok)) depth = Math.max(0, depth - 1);
+      out += tab.repeat(depth) + tok + '\n';
+      if (/^<\w[^>]*[^/]>$/.test(tok) && !/^<(input|img|br|hr|meta|link)/i.test(tok)) depth++;
+    }
+    return out.trim();
+  }
+
+  function buildStorybookTabs() {
+    const bar = document.getElementById('storybookTabs');
+    const sections = Array.from(document.querySelectorAll('.pg-section[data-story]'));
+    bar.innerHTML = '';
+    sections.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.dataset.label;
+      b.dataset.target = s.dataset.story;
+      if (i === 0) b.classList.add('active');
+      bar.appendChild(b);
+      b.addEventListener('click', () => {
+        bar.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+        activateStory(b.dataset.target);
+      });
+    });
+    // Start with first active so storybook mode has a default
+    if (sections[0]) activateStory(sections[0].dataset.story);
+  }
+
+  function activateStory(storyId) {
+    document.querySelectorAll('.pg-section[data-story]').forEach(s => {
+      s.classList.toggle('active', s.dataset.story === storyId);
+    });
+  }
+
+  function setViewMode(mode) {
+    document.body.classList.toggle('storybook', mode === 'storybook');
+    document.querySelectorAll('#viewToggle button').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === mode);
+    });
+    // When exiting storybook mode, clear "active" so all show
+    if (mode !== 'storybook') {
+      document.querySelectorAll('.pg-section[data-story]').forEach(s => s.classList.remove('active'));
+    } else {
+      // Re-activate the tab-selected one
+      const activeTab = document.querySelector('#storybookTabs button.active');
+      if (activeTab) activateStory(activeTab.dataset.target);
+    }
+  }
+
+  document.querySelectorAll('#viewToggle button').forEach(b => {
+    b.addEventListener('click', () => setViewMode(b.dataset.view));
+  });
+
+  // =====================================================
+  //  INIT
+  // =====================================================
+  function buildAll() {
+    buildColorControls();
+    buildTypographyControls();
+    buildSpacingControls();
+    buildShadowControls();
+    buildIconControls();
+  }
+
+  decorateStories();
+  buildStorybookTabs();
+
+  // Load persisted tokens (if any) BEFORE building controls,
+  // so the sliders/pickers reflect the saved values.
+  const restored = loadPersisted();
+  buildAll();
+  apply();
+  if (restored) {
+    // Give the DOM a tick, then announce
+    setTimeout(() => toast('Tokens guardados restaurados', 'info', 'bx-cloud-download'), 200);
+  }
+  </script>
+</body>
+</html>
